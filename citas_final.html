@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nuestras Citas — Desbloqueables (Roles)</title>
+  <style>
+    :root {
+      --bg1:#fff7f9; --bg2:#fef6ff; --ink:#374151; --muted:#6b7280;
+      --card:#ffffffcc; --border:#ffffffa6; --ring:#fbcfe8;
+      --ok:#10b981; --ok-ink:#065f46; --shadow: 0 6px 18px rgba(0,0,0,.10);
+      --danger:#ef4444; --primary:#ec4899;
+    }
+:root {
+  --bg1:#f9fafb; --bg2:#f3f4f6; /* gris nube */
+  --ink:#374151; --muted:#6b7280;
+  --card:#ffffffcc; --border:#e5e7eb;
+}
+
+body.dark {
+  --bg1:#dbeafe; --bg2:#bfdbfe; /* azul nube */
+  --ink:#1e3a8a; --muted:#2563eb;
+  --card:#e0f2fecc; --border:#93c5fd;
+}
+
+/* Animación al entrar la app (después del login) */
+@keyframes appEnter {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+.app-animate-in {
+  animation: appEnter .45s cubic-bezier(.2,.7,.3,1) both;
+}
+
+/* Animación al entrar la pantalla de inicio de sesión (después de logout) */
+@keyframes authEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+.auth-animate-in {
+  animation: authEnter .38s ease-out both;
+}
+
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:var(--ink);
+      background:linear-gradient(180deg,var(--bg1),var(--bg2));-webkit-font-smoothing:antialiased;}
+    a{color:var(--primary);text-decoration:none} a:hover{text-decoration:underline}
+    .container{max-width:1000px;margin:0 auto;padding:24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+    h1{margin:0;font-weight:700;font-size:clamp(26px,3.2vw,36px)} .sub{color:var(--muted);font-size:14px;margin-top:6px}
+    .btn{cursor:pointer;border-radius:999px;border:1px solid var(--border);background:#fff8;padding:8px 14px;font-size:13px;transition:all .2s}
+    .btn:hover{background:#fff;transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+    .btn.primary{background:#ec489920;border-color:#f472b6}.btn.primary:hover{background:#ec489940}
+    .btn.small{padding:6px 10px;font-size:12px}
+    .btn.danger{background:#fee2e2;border-color:#fecaca;color:#991b1b}
+    .adminbar{background:#fff8;border:1px solid var(--border);border-radius:18px;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 20px;color:var(--muted);font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+    input,textarea{border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-size:14px;outline:none;transition:box-shadow .2s,border-color .2s}
+    input:focus,textarea:focus{box-shadow:0 0 0 3px var(--ring);border-color:#f9a8d4}
+    .grid{display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:18px}
+    @media(min-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(min-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .card{background:var(--card);border:1px solid var(--border);backdrop-filter:blur(10px);border-radius:22px;padding:18px;position:relative;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.05);transition:transform .2s,box-shadow .2s}
+    .card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+    .badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:500}
+    .badge.ok{background:#d1fae5;color:var(--ok-ink)} .dot{width:6px;height:6px;border-radius:999px;background:var(--ok)}
+    .badge.lock{background:#e0e7ff;color:#4338ca}
+    .pill{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:14px;background:#fff;box-shadow:inset 0 1px 2px rgba(0,0,0,.06);font-weight:600}
+    .row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px} .row .left{display:flex;align-items:flex-start;gap:12px}
+    .title{margin:0;font-size:17px;font-weight:600} .meta{color:var(--muted);font-size:13px;margin-top:4px}
+    .actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap} .note{font-size:14px;margin-top:8px;line-height:1.4} .hint{font-style:italic;opacity:.7}
+    .sep{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;color:#6b7280;font-size:12px}
+    .section-title{font-size:20px;font-weight:600;margin:26px 0 12px} .small{font-size:13px;color:#6b7280}
+    .stars{display:inline-flex;gap:4px;vertical-align:middle;margin-top:6px}
+    .star{background:none;border:0;cursor:pointer;width:24px;height:24px;padding:0;transition:transform .2s}
+    .star svg{width:24px;height:24px;fill:#d1d5db} .star.filled svg{fill:#fbbf24} .star:hover{transform:scale(1.15)}
+    .pastel-1{background:linear-gradient(180deg,#ffe4e6 0,#fff 34%)} .pastel-2{background:linear-gradient(180deg,#ffe4f3 0,#fff 34%)} .pastel-3{background:linear-gradient(180deg,#f3e8ff 0,#fff 34%)}
+    .pastel-4{background:linear-gradient(180deg,#e0e7ff 0,#fff 34%)} .pastel-5{background:linear-gradient(180deg,#dbeafe 0,#fff 34%)} .pastel-6{background:linear-gradient(180deg,#e0f2fe 0,#fff 34%)}
+    .pastel-7{background:linear-gradient(180deg,#ccfbf1 0,#fff 34%)} .pastel-8{background:linear-gradient(180deg,#dcfce7 0,#fff 34%)} .pastel-9{background:linear-gradient(180deg,#fef9c3 0,#fff 34%)} .pastel-10{background:linear-gradient(180deg,#fffbeb 0,#fff 34%)}
+
+    .emoji-box{display:flex;align-items:center;gap:8px} .emoji-input{width:72px;text-align:center;font-size:20px;padding:8px 10px}
+    .emoji-trigger{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:20px;transition:transform .2s,box-shadow .2s}
+    .emoji-trigger:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+    .emoji-panel{position:fixed;z-index:9999;width:320px;max-height:380px;overflow:auto;background:#fff;border:1px solid #e5e7eb;border-radius:16px;box-shadow:var(--shadow);padding:10px;animation:pop .12s ease-out}
+    @keyframes pop{from{transform:scale(.98);opacity:.6}to{transform:scale(1);opacity:1}}
+    .emoji-search{width:100%;margin-bottom:8px} .emoji-cats{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+    .emoji-cat{font-size:16px;padding:6px 8px;border-radius:10px;border:1px solid #f1f5f9;cursor:pointer;background:#f8fafc} .emoji-cat.active{background:#fee2e2}
+    .emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px} .emoji-item{display:flex;align-items:center;justify-content:center;font-size:20px;padding:8px 0;border-radius:10px;cursor:pointer;transition:background .12s}
+    .emoji-item:hover{background:#f1f5f9}
+
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;z-index:10000;animation:fade .15s}
+    @keyframes fade{from{opacity:.6}to{opacity:1}}
+    .modal{width:min(96vw,420px);background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;box-shadow:var(--shadow);animation:pop .12s ease-out}
+    .modal h3{margin:0 0 8px;font-size:18px} .modal .small{color:#6b7280}
+    #errorBanner{display:none;background:#fee2e2;color:#991b1b;border:1px solid #fecaca;padding:10px 12px;border-radius:12px;margin:10px 0 0}
+
+    #authRoot{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .auth-card{width:min(96vw, 460px);background:#ffffffd8;backdrop-filter: blur(8px);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+    .auth-tabs{display:flex;gap:8px;margin-bottom:12px}.auth-tab{flex:1;text-align:center;padding:10px;border-radius:999px;border:1px solid #f1f5f9;cursor:pointer;background:#f8fafc}
+    .auth-tab.active{background:#ffe4f3;border-color:#f9a8d4}
+    .auth-row{display:flex;flex-direction:column;gap:8px;margin:10px 0}.auth-footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+    .auth-title{margin:0;font-weight:700;font-size:22px}
+    .user-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:999px;padding:6px 10px;font-size:12px;color:#6b7280}
+    .user-chip .avatar{width:20px;height:20px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#fee2e2;font-weight:700}
+    .header-actions{display:flex;gap:8px;align-items:center}
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--border);border-radius:999px;background:#fff8;font-size:12px;color:#6b7280}
+  </style>
+</head>
+<body>
+  <!-- Auth root -->
+  <div id="authRoot" style="display:none;"></div>
+
+  <!-- App root -->
+  <div id="appRoot" style="display:none;">
+    <div class="container">
+      <header>
+        <div>
+          <button class="btn small" id="themeBtn" type="button" title="Cambiar tema">🌙</button>
+          <h1>Nuestras citas</h1>
+          <div class="sub" id="subtitle">Solo sábados 💗, desbloqueo 2 días antes.</div>
+        </div>
+        <div class="header-actions">
+          <span id="userChip" class="user-chip" title="Usuario">
+            <span class="avatar" id="userAvatar">U</span>
+            <span id="userNameChip">usuario</span>
+          </span>
+          <span id="roleChip" class="chip">viewer</span>
+          <button class="btn small" id="inviteBtn" type="button" title="Invitar o unirme a un espacio">Invitar / Unirme</button>
+          <button class="btn small" id="logoutBtn" type="button" title="Cerrar sesión">Salir</button>
+          <button class="btn primary" id="toggleEditBtn" type="button" title="Editar fechas y agregar citas">Entrar en edición</button>
+        </div>
+      </header>
+
+      <div id="errorBanner"></div>
+
+      <div class="adminbar" id="adminBar"></div>
+      <div id="adminAddWrap" style="display:none; margin-bottom:16px;"></div>
+
+      <main>
+        <section>
+          <div class="section-title">Próximas citas (sábado)</div>
+          <div class="grid" id="gridUpcoming"></div>
+        </section>
+        <section>
+          <div class="section-title">Recuerdos ✨</div>
+          <div class="grid" id="gridRecuerdos"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    /* ------------------ AUTH + ROLES + ESPACIOS ------------------ */
+    const LS_USERS = "ld_users";          // [{username, salt, passHash, createdAt, role, spaceId}]
+    const SS_SESSION = "ld_session_user"; // {username, spaceId, role}
+    const SS_ADMIN = "ld_admin";          // "1" si desbloqueó edición con contraseña
+
+    function loadUsers(){ try{ return JSON.parse(localStorage.getItem(LS_USERS)) || []; } catch{ return []; } }
+    function saveUsers(list){ try{ localStorage.setItem(LS_USERS, JSON.stringify(list)); } catch{} }
+    function getSession(){ try{ return JSON.parse(sessionStorage.getItem(SS_SESSION)) || null; } catch{ return null; } }
+    function setSession(s){ try{ sessionStorage.setItem(SS_SESSION, JSON.stringify(s)); } catch{} }
+    function clearSession(){ try{ sessionStorage.removeItem(SS_SESSION); } catch{} }
+
+    // crypto helpers
+    function randomSaltHex(){ const arr = new Uint8Array(16); crypto.getRandomValues(arr); return Array.from(arr).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+    function randomSpaceId(){ const arr = new Uint8Array(12); crypto.getRandomValues(arr); return Array.from(arr).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+    async function sha256Hex(str){ const buf=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)); return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+    async function derivePass(saltHex, password){ return await sha256Hex(saltHex+":"+password); }
+
+    // Storage por espacio
+    function spaceKey(base, spaceId){ return `${base}:${spaceId}`; }
+    const LS_REVIEWS_BASE = "ld_reviews";
+    const LS_OVERRIDES_BASE = "ld_overrides";
+    const LS_CUSTOM_BASE = "ld_custom";
+
+    const EDIT_PASSWORD = "1234"; // para entrar a edición
+
+    function loadJSON(k, fb){ try{ const v=localStorage.getItem(k); return v? JSON.parse(v): fb; } catch{ return fb; } }
+    function saveJSON(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); } catch{} }
+
+    // Estado en memoria (se recarga al cambiar de espacio)
+    let reviews = {};
+    let overrides = {};
+    let custom = [];
+    let isAdmin = sessionStorage.getItem(SS_ADMIN) === "1";
+
+    function reloadSpaceData(){
+      const sess = getSession(); if(!sess) return;
+      const sid = sess.spaceId;
+      reviews   = loadJSON(spaceKey(LS_REVIEWS_BASE, sid),   {});
+      overrides = loadJSON(spaceKey(LS_OVERRIDES_BASE, sid), {});
+      custom    = loadJSON(spaceKey(LS_CUSTOM_BASE, sid),    []);
+    }
+    function saveSpaceReviews(){ const sid=getSession().spaceId; saveJSON(spaceKey(LS_REVIEWS_BASE,sid), reviews); }
+    function saveSpaceOverrides(){ const sid=getSession().spaceId; saveJSON(spaceKey(LS_OVERRIDES_BASE,sid), overrides); }
+    function saveSpaceCustom(){ const sid=getSession().spaceId; saveJSON(spaceKey(LS_CUSTOM_BASE,sid), custom); }
+
+    /* ------------------ JSONBin.io (remoto) ------------------ */
+const REMOTE = {
+BIN_URL: "https://api.jsonbin.io/v3/b/68abd68a43b1c97be928a884", // ⬅️ pon aquí tu Bin URL
+API_KEY: "68abd68a43b1c97be928a884", // ⬅️ tu X-Master-Key
+POLL_MS: 15000,
+};
+let _pollTimer = null;
+function remoteHeaders(extra={}){ return { "Content-Type":"application/json", "X-Master-Key": REMOTE.API_KEY, ...extra }; }
+function defaultSpaceData(){ return { overrides:{}, reviews:{}, custom:[], updatedAt: Date.now() }; }
+
+
+async function remoteLoadAll(){
+const res = await fetch(REMOTE.BIN_URL, { method: "GET", headers: remoteHeaders() });
+if(!res.ok) throw new Error("Error al leer JSONBin");
+const data = await res.json();
+const d = data.record || data;
+reviews = d.reviews || {};
+overrides = d.overrides || {};
+custom = d.custom || [];
+if(typeof render==="function") render();
+return d;
+}
+async function remoteSavePart(partial){
+let current={};
+try{ const r=await fetch(REMOTE.BIN_URL,{method:"GET",headers:remoteHeaders()}); const j=await r.json(); current=j.record||j||{}; }catch{ current={}; }
+const next = { ...defaultSpaceData(), ...current, ...partial, updatedAt: Date.now() };
+const put = await fetch(REMOTE.BIN_URL, { method:"PUT", headers: remoteHeaders(), body: JSON.stringify(next) });
+if(!put.ok) throw new Error("Error al guardar en JSONBin");
+}
+function remoteSubscribe(){
+if(_pollTimer) clearInterval(_pollTimer);
+let last = 0;
+_pollTimer = setInterval(async ()=>{
+try{
+const res = await fetch(REMOTE.BIN_URL, { method:"GET", headers: remoteHeaders() });
+if(!res.ok) return;
+const data = await res.json();
+const d = data.record || data || {};
+if(!d.updatedAt || d.updatedAt===last) return;
+last = d.updatedAt;
+reviews = d.reviews || {};
+overrides = d.overrides || {};
+custom = d.custom || [];
+if(typeof render==="function") render();
+}catch{}
+}, REMOTE.POLL_MS);
+}
+function remoteUnsubscribe(){ if(_pollTimer){ clearInterval(_pollTimer); _pollTimer=null; } }
+
+
+// Atajos: reusamos nombres existentes de guardado
+function saveSpaceReviews(){ remoteSavePart({ reviews }); }
+function saveSpaceOverrides(){ remoteSavePart({ overrides }); }
+function saveSpaceCustom(){ remoteSavePart({ custom }); }
+
+    /* ------------------ AUTH UI ------------------ */
+    function animateAppEntrance() {
+  const el = document.getElementById("appRoot");
+  if (!el) return;
+  el.classList.remove("app-animate-in");      // reset si ya la tenía
+  void el.offsetWidth;                        // reflow para reiniciar anim
+  el.classList.add("app-animate-in");
+}
+
+function animateAuthEntrance() {
+  const el = document.getElementById("authRoot");
+  if (!el) return;
+  el.classList.remove("auth-animate-in");
+  void el.offsetWidth;
+  el.classList.add("auth-animate-in");
+}
+
+    function renderAuth(){
+      const root = document.getElementById("authRoot");
+      root.style.display = "flex";
+      document.getElementById("appRoot").style.display = "none";
+      root.innerHTML = "";
+
+      const card = document.createElement("div"); card.className = "auth-card";
+      const title = document.createElement("h2"); title.className = "auth-title"; title.textContent = "Bienvenido 💖";
+      const tabs = document.createElement("div"); tabs.className="auth-tabs";
+      const tabIn = document.createElement("button"); tabIn.className="auth-tab active"; tabIn.textContent="Iniciar sesión";
+      const tabUp = document.createElement("button"); tabUp.className="auth-tab"; tabUp.textContent="Crear cuenta";
+      tabs.append(tabIn, tabUp);
+      const form = document.createElement("div");
+
+      function renderLogin(){
+        form.innerHTML = "";
+        const row1=document.createElement("div"); row1.className="auth-row";
+        const u=document.createElement("input"); u.placeholder="Usuario"; u.autocomplete="username"; u.id="loginUser"; row1.append(u);
+        const row2=document.createElement("div"); row2.className="auth-row";
+        const p=document.createElement("input"); p.placeholder="Contraseña"; p.type="password"; p.autocomplete="current-password"; p.id="loginPass"; row2.append(p);
+        const foot=document.createElement("div"); foot.className="auth-footer";
+        const msg=document.createElement("div"); msg.className="small"; msg.id="loginMsg";
+        const btn=document.createElement("button"); btn.className="btn primary"; btn.textContent="Entrar";
+        btn.onclick=async ()=>{
+          msg.textContent="";
+          const users=loadUsers();
+          const user=users.find(x=>x.username===u.value.trim());
+          if(!user){ msg.textContent="Usuario no existe"; return; }
+          const d=await derivePass(user.salt, p.value);
+          if(d!==user.passHash){ msg.textContent="Contraseña incorrecta"; return; }
+          // Si no tiene espacio (antiguo), asígnale uno nuevo y admin
+          if(!user.spaceId){ user.spaceId=randomSpaceId(); user.role="admin"; saveUsers(users); }
+          setSession({username:user.username, spaceId:user.spaceId, role:user.role});
+          reloadSpaceData();
+          renderApp();
+          animateAppEntrance();
+        };
+        foot.append(msg, btn);
+        // Info: “¿Tienes un código? entra y únete desde el botón de la cabecera”
+        const helper=document.createElement("div"); helper.className="small"; helper.textContent="¿Tienes un código? Entra y usa «Invitar / Unirme».";
+        form.append(row1,row2,foot,helper);
+      }
+
+      function renderSignup(){
+        form.innerHTML = "";
+        const row1=document.createElement("div"); row1.className="auth-row";
+        const u=document.createElement("input"); u.placeholder="Usuario (único)"; u.autocomplete="username"; u.id="signupUser"; row1.append(u);
+        const row2=document.createElement("div"); row2.className="auth-row";
+        const p=document.createElement("input"); p.placeholder="Contraseña (mín. 6)"; p.type="password"; p.autocomplete="new-password"; p.id="signupPass"; row2.append(p);
+        const row3=document.createElement("div"); row3.className="auth-row";
+        const p2=document.createElement("input"); p2.placeholder="Repite la contraseña"; p2.type="password"; p2.autocomplete="new-password"; p2.id="signupPass2"; row3.append(p2);
+        const foot=document.createElement("div"); foot.className="auth-footer";
+        const msg=document.createElement("div"); msg.className="small"; msg.id="signupMsg";
+        const btn=document.createElement("button"); btn.className="btn primary"; btn.textContent="Crear cuenta";
+        btn.onclick=async ()=>{
+          msg.textContent="";
+          const username=u.value.trim(), pass=p.value, pass2=p2.value;
+          if(!username || !pass){ msg.textContent="Completa usuario y contraseña"; return; }
+          if(pass.length<6){ msg.textContent="La contraseña debe tener al menos 6 caracteres"; return; }
+          if(pass!==pass2){ msg.textContent="Las contraseñas no coinciden"; return; }
+          const users=loadUsers();
+          if(users.some(x=>x.username===username)){ msg.textContent="Ese usuario ya existe"; return; }
+          const salt=randomSaltHex();
+          const passHash=await derivePass(salt, pass);
+          const spaceId=randomSpaceId();
+          const role="admin"; // el que crea el espacio comienza como admin
+          users.push({username, salt, passHash, createdAt:Date.now(), role, spaceId});
+          saveUsers(users);
+          setSession({username, role, spaceId});
+          reloadSpaceData();
+          renderApp();
+          animateAppEntrance();
+
+        };
+        foot.append(msg, btn);
+        const helper=document.createElement("div"); helper.className="small"; helper.textContent="Luego podrás compartir tu espacio con un código.";
+        form.append(row1,row2,row3,foot,helper);
+      }
+
+      tabIn.onclick = ()=>{ tabIn.classList.add("active"); tabUp.classList.remove("active"); renderLogin(); };
+      tabUp.onclick = ()=>{ tabUp.classList.add("active"); tabIn.classList.remove("active"); renderSignup(); };
+
+      renderLogin();
+      card.append(title, tabs, form);
+      root.append(card);
+    }
+
+    function renderApp(){
+      const sess = getSession();
+      if(!sess){ renderAuth(); return; }
+      document.getElementById("authRoot").style.display = "none";
+      const app = document.getElementById("appRoot");
+      app.style.display = "block";
+      // chip usuario/rol
+      const name = sess.username || "usuario";
+      document.getElementById("userNameChip").textContent = name;
+      document.getElementById("userAvatar").textContent = (name[0]||"U").toUpperCase();
+      document.getElementById("roleChip").textContent = sess.role || "viewer";
+      updateToggleLabel();
+      render(); // draw app
+    }
+
+    /* ------------------ INVITAR / UNIRME ------------------ */
+    function openInviteModal(){
+      // Cierra previos
+      if (window._closeInvite) window._closeInvite();
+
+      const sess = getSession(); if(!sess) return;
+      const users = loadUsers();
+      const me = users.find(u=>u.username===sess.username);
+      if(!me) return;
+
+      const backdrop=document.createElement("div"); backdrop.className="modal-backdrop";
+      const modal=document.createElement("div"); modal.className="modal";
+      const h=document.createElement("h3"); h.textContent="Compartir espacio";
+      const p=document.createElement("div"); p.className="small"; p.textContent="Comparte el código con tu pareja para que vea las mismas citas y recuerdos.";
+      const codeLabel=document.createElement("div"); codeLabel.className="small"; codeLabel.style.marginTop="6px"; codeLabel.textContent="Tu código de invitación (espacio):";
+      const code=document.createElement("input"); code.readOnly=true; code.value=me.spaceId; code.onclick=()=>{code.select();document.execCommand("copy");};
+      const codeHint=document.createElement("div"); codeHint.className="small"; codeHint.textContent="(Haz clic para seleccionar y copiar)";
+
+      const sep=document.createElement("div"); sep.style.height="10px";
+
+      const joinLabel=document.createElement("div"); joinLabel.className="small"; joinLabel.textContent="¿Tienes un código? Únete al espacio de tu pareja:";
+      const joinRow=document.createElement("div"); joinRow.className="row"; joinRow.style.alignItems="center";
+      const joinInput=document.createElement("input"); joinInput.placeholder="Pega el código aquí";
+      const joinBtn=document.createElement("button"); joinBtn.className="btn"; joinBtn.textContent="Unirme";
+      joinBtn.onclick=()=>{
+        const newSpace=joinInput.value.trim();
+        if(!newSpace){ alert("Pon un código"); return; }
+        // Cambiar mi spaceId, rol viewer (no desciende privilegios si ya eres admin)
+        me.spaceId=newSpace;
+        if(me.role!=="admin"){ me.role="viewer"; }
+        saveUsers(users);
+        setSession({username:me.username, spaceId:me.spaceId, role:me.role});
+        // salir del modo admin por si estaba activo (espacio puede ser distinto)
+        isAdmin=false; sessionStorage.removeItem(SS_ADMIN);
+        reloadSpaceData();
+        updateToggleLabel();
+        render();
+        closeThis();
+      };
+
+      const close=document.createElement("div"); close.style.marginTop="10px";
+      const ok=document.createElement("button"); ok.className="btn"; ok.textContent="Cerrar";
+      ok.onclick=()=>closeThis();
+
+      modal.append(h,p,codeLabel,code,codeHint,sep,joinLabel,joinRow,close);
+      joinRow.append(joinInput, joinBtn);
+      close.append(ok);
+      backdrop.append(modal);
+      document.body.append(backdrop);
+
+      function closeThis(){ if(backdrop.parentNode) backdrop.parentNode.removeChild(backdrop); }
+      window._closeInvite = closeThis;
+    }
+
+    /* ------------------ APP (citas) ------------------ */
+    const BASE_EVENTS = [
+      { id:"cita-02", date:"2025-09-13", title:"Noche de pasta artesanal", place:"En casa, chef sorpresa 👩‍🍳", emoji:"🍝", note:"Harina volando, risas y una salsa que sabe a abrazo. Trae tu mejor brindis." },
+      { id:"cita-03", date:"2025-09-20", title:"Cine vintage + helados", place:"Cine Bellas Artes", emoji:"🎬", note:"Película con guiños a nuestro primer encuentro y helado con topping de besos." },
+      { id:"cita-04", date:"2025-09-27", title:"Atardecer en la terraza", place:"Nuestra terraza", emoji:"🌤️", note:"Velas, playlist suave y una cartita que solo se abre cuando el cielo se ponga rosa." }
+    ];
+    function now(){ return new Date(); }
+    function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+    function endOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate(),23,59,59,999); }
+    function isoToDate(iso){ const [y,m,dd]=iso.split("-").map(Number); return new Date(y, m-1, dd); }
+    function formatLong(d){ return new Intl.DateTimeFormat(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(d); }
+    function monthTitle(d){ return new Intl.DateTimeFormat(undefined,{month:"long",year:"numeric"}).format(d); }
+    function pastelClass(key){ let h=0; for(let i=0;i<key.length;i++){ h=(h*31+key.charCodeAt(i))>>>0; } return "pastel-"+((h%10)+1); }
+
+    function showError(msg){ const b=document.getElementById("errorBanner"); b.style.display="block"; b.textContent="⚠️ "+msg; console.error(msg); }
+
+    // Modal contraseña (parche seguro)
+    function closePasswordModal(){ if (window._closePwd) window._closePwd(); }
+    function openPasswordModal(){
+      closePasswordModal();
+      const sess=getSession(); if(!sess) return;
+      if(sess.role!=="admin"){ alert("Solo el administrador puede editar."); return; }
+
+      const backdrop=document.createElement("div"); backdrop.className="modal-backdrop";
+      const modal=document.createElement("div"); modal.className="modal";
+      const h=document.createElement("h3"); h.textContent="Entrar en modo edición";
+      const p=document.createElement("div"); p.className="small"; p.textContent="Escribe la contraseña para editar fechas y agregar nuevas citas.";
+      const inp=document.createElement("input"); inp.type="password"; inp.placeholder="Contraseña";
+      const actions=document.createElement("div"); actions.style.marginTop="10px";
+      const ok=document.createElement("button"); ok.className="btn"; ok.textContent="Entrar";
+      const cancel=document.createElement("button"); cancel.className="btn"; cancel.textContent="Cancelar"; cancel.style.marginLeft="8px";
+      const closeThis=()=>{ backdrop.parentNode && backdrop.parentNode.removeChild(backdrop); };
+      ok.onclick=()=>{
+        if(inp.value===EDIT_PASSWORD){
+          isAdmin=true; sessionStorage.setItem(SS_ADMIN,"1");
+          closeThis(); updateToggleLabel(); if(typeof render==="function") render();
+        } else { inp.value=""; inp.placeholder="Incorrecta, inténtalo de nuevo"; inp.focus(); }
+      };
+      cancel.onclick=closeThis;
+      modal.append(h,p,inp,actions); actions.append(ok,cancel);
+      backdrop.append(modal); document.body.append(backdrop);
+      setTimeout(()=>inp.focus(),0);
+      window._closePwd=closeThis;
+    }
+    function logoutAdmin(){ isAdmin=false; sessionStorage.removeItem(SS_ADMIN); updateToggleLabel(); }
+
+    // Emoji picker (parche seguro)
+    function closeEmojiPicker(){ if (window._closeEmojiPicker) window._closeEmojiPicker(); }
+    const EMOJI_SETS = {
+      "❤️":"😍 🥰 😘 😊 🤗 💖 💘 💝 💞 💕 💓 💗 💜 💙 💚 💛 🧡 ❤️ 🩷 🥹 ✨ 💫".split(" "),
+      "Caritas":"😀 😃 😄 😁 😆 😅 😂 🙂 😉 😍 😘 🥲 🥹 🤩 🤗 🤔 🤨 😐 😑 😶 🙄 😏 😴 🤤 😪 😮‍💨".split(" "),
+      "Gestos":"👍 👎 👌 🤌 ✌️ 🤞 🤟 🤘 👋 🤙 🫶 🙏 🫰 🫵 ✋ 🖐️ 🖖 🤝".split(" "),
+      "Comida":"🍕 🍔 🍟 🌭 🍣 🍱 🍜 🍝 🥗 🥞 🍩 🍪 🍫 🍰 🧁 🍦 🍨 🍓 🍒 🍎 🍑 🥑".split(" "),
+      "Actividades":"🎉 🎈 🎁 🎂 🎵 🎶 🎤 🎧 🎸 🎹 🎷 🎺 🎻 🥁 🎮 🎲 🧩 🎯 🎬 🎨".split(" "),
+      "Naturaleza":"🌸 🌼 🌻 🌹 🪷 🌷 🌴 🌿 🍃 🍀 🌈 ☀️ 🌤️ 🌙 ⭐ 🌟 ✨".split(" "),
+      "Transporte":"🚗 🚕 🚙 🚌 🚎 🚓 🚑 🚒 🚐 🛵 🏍️ 🚲 ✈️ 🛫 🛬 🚢 ⛵".split(" ")
+    };
+    function openEmojiPicker(anchor){
+      closeEmojiPicker();
+      const panel=document.createElement("div"); panel.className="emoji-panel";
+      const rect=anchor.getBoundingClientRect();
+      panel.style.left=Math.max(8, Math.min(window.innerWidth-340, rect.left))+"px";
+      panel.style.top=(rect.bottom+8+window.scrollY)+"px";
+      const search=document.createElement("input"); search.placeholder="Buscar (corazón, estrella, pizza)"; search.className="emoji-search";
+      const cats=document.createElement("div"); cats.className="emoji-cats";
+      const grid=document.createElement("div"); grid.className="emoji-grid";
+      panel.append(search,cats,grid); document.body.append(panel);
+      let currentCat=Object.keys(EMOJI_SETS)[0];
+      function renderCats(){ cats.innerHTML=""; Object.keys(EMOJI_SETS).forEach(cat=>{ const b=document.createElement("button"); b.className="emoji-cat"+(cat===currentCat?" active":""); b.textContent=cat; b.onclick=()=>{ currentCat=cat; renderGrid(); renderCats(); }; cats.append(b); }); }
+      function matchesSearch(e,q){ q=q.trim().toLowerCase(); if(!q) return true; const tags={"❤️":"corazon love","😍":"enamorado love","🥰":"tierno","😘":"beso","😊":"feliz","🤗":"abrazo","💖":"brillo amor","💫":"magia estrella","✨":"brillo","🍕":"pizza","🍔":"hamburguesa","🍟":"papas","🌙":"luna","⭐":"estrella","🌟":"estrella"}; return (tags[e]||"").includes(q); }
+      function renderGrid(){ grid.innerHTML=""; EMOJI_SETS[currentCat].filter(e=>matchesSearch(e,search.value)).forEach(e=>{ const it=document.createElement("div"); it.className="emoji-item"; it.textContent=e; it.onclick=()=>{ anchor.value=e; closeThis(); }; grid.append(it); }); }
+      function closeThis(){ document.removeEventListener("click",onDocClick); window.removeEventListener("resize",closeThis); window.removeEventListener("scroll",closeThis,true); panel.parentNode && panel.parentNode.removeChild(panel); }
+      function onDocClick(ev){ if(!panel.contains(ev.target) && ev.target!==anchor) closeThis(); }
+      renderCats(); renderGrid(); search.oninput=renderGrid;
+      setTimeout(()=>{ document.addEventListener("click",onDocClick); window.addEventListener("resize",closeThis); window.addEventListener("scroll",closeThis,true); },0);
+      window._closeEmojiPicker=closeThis;
+    }
+
+    /* ------- Botón edición e invitación ------- */
+    function updateToggleLabel(){
+      const toggleBtn = document.getElementById("toggleEditBtn");
+      const sess = getSession();
+      const roleChip = document.getElementById("roleChip");
+      if (roleChip) roleChip.textContent = sess?.role || "viewer";
+      if(toggleBtn) toggleBtn.textContent = (isAdmin ? "Salir de edición" : "Entrar en edición");
+      // Si no es admin, igual dejamos el botón (pedirá pass y validará rol)
+    }
+    function handleEditButtonClick(){ if (isAdmin) { logoutAdmin(); render(); } else { openPasswordModal(); } }
+    function wireHeaderButtons(){
+      const editBtn=document.getElementById("toggleEditBtn");
+      if (editBtn && !editBtn.dataset.wired){ editBtn.addEventListener("click", handleEditButtonClick); editBtn.dataset.wired="1"; if(!editBtn.getAttribute("type")) editBtn.setAttribute("type","button"); }
+      const inviteBtn=document.getElementById("inviteBtn");
+      if (inviteBtn && !inviteBtn.dataset.wired){ inviteBtn.addEventListener("click", openInviteModal); inviteBtn.dataset.wired="1"; }
+      const logout = document.getElementById("logoutBtn");
+      if (logout && !logout.dataset.wired) {
+        logout.addEventListener("click", ()=>{
+          clearSession(); logoutAdmin(); document.getElementById("appRoot").style.display="none"; renderAuth(); animateAuthEntrance();
+        }); logout.dataset.wired = "1";
+      }
+      updateToggleLabel();
+    }
+
+    /* -------- Render principal -------- */
+    function computeMerged(){
+      const base=[...BASE_EVENTS, ...custom];
+      const merged=base.map(e=>({...e, ...(overrides[e.id]||{})})).map(e=>{
+        const eventDate = isoToDate(e.date);
+        const unlockDate = new Date(eventDate); unlockDate.setDate(unlockDate.getDate()-2);
+        const locked = now() < startOfDay(unlockDate);
+        const past = now() > endOfDay(eventDate);
+        return {...e, eventDate, unlockDate, locked, past};
+      }).sort((a,b)=>a.eventDate - b.eventDate);
+      const upcoming = merged.filter(e => !e.past && e.eventDate.getDay()===6);
+      const recuerdos = merged.filter(e => e.past);
+      return {upcoming, recuerdos};
+    }
+
+    function renderAdminBar(){
+      const bar = document.getElementById("adminBar"); bar.innerHTML="";
+      const sess=getSession(); if(!sess){ return; }
+      const spanSpace=document.createElement("span"); spanSpace.textContent="Espacio: "+(sess.spaceId||"—");
+      const spanRole=document.createElement("span"); spanRole.textContent="Rol: "+(sess.role||"viewer");
+      const invite=document.createElement("button"); invite.className="btn"; invite.textContent="Invitar / Unirme"; invite.onclick=openInviteModal;
+      bar.append(spanSpace, spanRole, invite);
+
+      if(sess.role!=="admin"){ const note=document.createElement("span"); note.className="small"; note.textContent=" (solo el administrador puede editar)"; bar.append(note); return; }
+
+      if(!isAdmin){
+        const tip=document.createElement("span"); tip.textContent="Modo edición: usa el botón «Entrar en edición».";
+        bar.append(tip);
+      } else {
+        const label=document.createElement("span"); label.textContent="Modo edición activo ✓";
+        const outBtn=document.createElement("button"); outBtn.className="btn"; outBtn.textContent="Salir de edición";
+        outBtn.onclick=()=>{ logoutAdmin(); render(); };
+        const clrEd=document.createElement("button"); clrEd.className="btn"; clrEd.textContent="Borrar ediciones";
+        clrEd.onclick=()=>{ if(confirm("¿Borrar todas las ediciones guardadas?")) { overrides={}; saveSpaceOverrides(); render(); } };
+        const clrNew=document.createElement("button"); clrNew.className="btn"; clrNew.textContent="Borrar nuevas citas";
+        clrNew.onclick=()=>{ if(confirm("¿Borrar todas las citas agregadas?")) { custom=[]; saveSpaceCustom(); render(); } };
+        bar.append(label,outBtn,clrEd,clrNew);
+      }
+    }
+
+    function renderAddCard(){
+      const wrap=document.getElementById("adminAddWrap");
+      const sess=getSession();
+      wrap.innerHTML="";
+      if(!(sess && sess.role==="admin" && isAdmin)){ wrap.style.display="none"; return; }
+      wrap.style.display="block";
+      const card=document.createElement("div"); card.className="card";
+      const label=document.createElement("div"); label.className="small"; label.textContent="Agregar nueva cita";
+      const title=document.createElement("input"); title.placeholder="Título";
+      const row=document.createElement("div"); row.className="row";
+      const date=document.createElement("input"); date.type="date";
+      const place=document.createElement("input"); place.placeholder="Lugar";
+      const emojiBox=document.createElement("div"); emojiBox.className="emoji-box";
+      const emoji=document.createElement("input"); emoji.className="emoji-input"; emoji.placeholder="Emoji"; emoji.value="💖";
+      const emojiBtn=document.createElement("button"); emojiBtn.className="emoji-trigger"; emojiBtn.type="button"; emojiBtn.textContent="🙂";
+      emojiBtn.onclick=(e)=>{ e.stopPropagation(); openEmojiPicker(emoji); };
+      emojiBox.append(emoji, emojiBtn);
+      row.append(date,place,emojiBox);
+      const note=document.createElement("textarea"); note.rows=2; note.placeholder="Nota";
+      const save=document.createElement("button"); save.className="btn"; save.textContent="Guardar";
+      save.onclick=()=>{
+        if(!date.value || !title.value){ alert("Pon fecha y título"); return; }
+        const id="custom-"+Date.now();
+        custom.push({ id, date:date.value, title:title.value, place:place.value, emoji:emoji.value||"💖", note:note.value });
+        saveSpaceCustom(); closeEmojiPicker(); render();
+      };
+      card.append(label,title,row,note,save); wrap.append(card);
+    }
+
+    function starButton(n,current,set){
+      const btn=document.createElement("button");
+      btn.className="star"+(current>=n?" filled":"");
+      btn.setAttribute("aria-label", n+" estrellas");
+      btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>';
+      btn.onclick=()=> set(n);
+      return btn;
+    }
+    function reviewBlock(id){
+      const wrap=document.createElement("div"); wrap.className="card"; wrap.style.padding="10px"; wrap.style.background="#fff8";
+      const label=document.createElement("div"); label.className="small"; label.textContent="Nuestra review ✨";
+      const starsWrap=document.createElement("div"); starsWrap.className="stars";
+      const r=reviews[id]||{stars:0, text:""};
+      const setStars=(n)=>{ reviews[id]={...(reviews[id]||{}), stars:n}; saveSpaceReviews(); render(); };
+      for(let i=1;i<=5;i++){ starsWrap.append( starButton(i, r.stars||0, setStars) ); }
+      const score=document.createElement("span"); score.className="small"; score.style.marginLeft="8px"; score.textContent = r.stars ? (r.stars+"/5") : "Sin puntuar";
+      const ta=document.createElement("textarea"); ta.rows=3; ta.placeholder="¿Qué fue lo más lindo de esta cita? 💖"; ta.value=r.text||"";
+      ta.oninput=()=>{ reviews[id]={...(reviews[id]||{}), text:ta.value}; saveSpaceReviews(); };
+      const holder=document.createElement("div"); holder.append(label, starsWrap, score, ta); wrap.append(holder);
+      return wrap;
+    }
+
+    function cardForEvent(evt){
+      const sess=getSession();
+      const canEdit = sess && sess.role==="admin" && isAdmin;
+      const card=document.createElement("div"); card.className="card "+pastelClass(evt.id);
+      const top=document.createElement("div"); top.className="row";
+      const left=document.createElement("div"); left.className="left";
+      const em=document.createElement("div"); em.style.fontSize="24px"; em.textContent=evt.emoji||"💖";
+      const txt=document.createElement("div");
+      const title=document.createElement("h3"); title.className="title"; title.textContent=evt.title;
+      const badges=document.createElement("div"); badges.style.display="flex"; badges.style.gap="8px"; badges.style.alignItems="center";
+      const badge=document.createElement("span");
+      if(!evt.locked){ badge.className="badge ok"; badge.innerHTML='<span class="dot"></span> Desbloqueada'; }
+      else {
+        const days = Math.max(0, Math.round((startOfDay(evt.unlockDate)-startOfDay(now()))/(24*60*60*1000)));
+        badge.className="badge lock"; badge.textContent = `Se abre en ${days} ${days===1?"día":"días"}`;
+      }
+      badges.append(badge);
+      const meta=document.createElement("div"); meta.className="meta"; meta.textContent=`${formatLong(evt.eventDate)} — ${evt.place||""}`;
+      txt.append(title, badges, meta);
+      left.append(em, txt);
+      const lockIcon=document.createElement("div"); lockIcon.innerHTML = evt.locked
+        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M17 10V7a5 5 0 10-10 0v3M5 10h14v9a3 3 0 01-3 3H8a3 3 0 01-3-3v-9z"/></svg>'
+        : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7 10V7a5 5 0 119.6 1M5 10h14v9a3 3 0 01-3 3H8a3 3 0 01-3-3v-9z"/></svg>';
+      top.append(left, lockIcon);
+      card.append(top);
+
+      const body=document.createElement("div");
+      if(!evt.locked){
+        const noteP=document.createElement("div"); noteP.className="note";
+        const hint=document.createElement("span"); hint.className="hint"; hint.textContent="Pista dulce: toca “Revelar” para leer un mensajito 💌";
+        const real=document.createElement("span"); real.textContent=evt.note||"";
+        let revealed=false; noteP.append(hint);
+        const actions=document.createElement("div"); actions.className="actions";
+        const btn=document.createElement("button"); btn.className="btn"; btn.textContent="Revelar";
+        btn.onclick=()=>{ revealed=!revealed; noteP.innerHTML=""; noteP.append(revealed?real:hint); btn.textContent=revel
+
+ar?"Ocultar":"Revelar"; };
+        actions.append(btn);
+        body.append(noteP, actions);
+        body.append( reviewBlock(evt.id) );
+        if(canEdit){
+          const editWrap=document.createElement("div"); editWrap.className="card"; editWrap.style.marginTop="10px"; editWrap.style.background="#fff8";
+          const label=document.createElement("div"); label.className="small"; label.textContent="Editar fecha (YYYY-MM-DD)";
+          const row=document.createElement("div"); row.className="row"; row.style.alignItems="center";
+          const inp=document.createElement("input"); inp.type="date"; inp.value=evt.date;
+          const warn=document.createElement("span"); warn.className="small"; warn.textContent="Si cambias a un día no-sábado, saldrá de «Próximas».";
+          inp.onchange=()=>{ overrides[evt.id]={...(overrides[evt.id]||{}), date:inp.value}; saveSpaceOverrides(); render(); };
+          row.append(inp, warn); editWrap.append(label, row); body.append(editWrap);
+        }
+      } else {
+        const lockedText=document.createElement("div"); lockedText.className="note";
+        lockedText.innerHTML = `Se desbloquea el <b>${formatLong(evt.unlockDate)}</b>.`;
+        body.append(lockedText);
+        if(canEdit){
+          const editWrap=document.createElement("div"); editWrap.className="card"; editWrap.style.marginTop="10px"; editWrap.style.background="#fff8";
+          const label=document.createElement("div"); label.className="small"; label.textContent="Editar fecha (YYYY-MM-DD)";
+          const inp=document.createElement("input"); inp.type="date"; inp.value=evt.date;
+          inp.onchange=()=>{ overrides[evt.id]={...(overrides[evt.id]||{}), date:inp.value}; saveSpaceOverrides(); render(); };
+          editWrap.append(label, inp); body.append(editWrap);
+        }
+      }
+      card.append(body);
+
+      const sep=document.createElement("div"); sep.className="sep";
+      const leftPill=document.createElement("div"); leftPill.className="pill"; leftPill.textContent = evt.eventDate.getDate();
+      const month=document.createElement("div"); month.className="small"; month.style.textTransform="uppercase"; month.textContent = new Intl.DateTimeFormat(undefined,{month:"short"}).format(evt.eventDate);
+      const leftGroup=document.createElement("div"); leftGroup.style.display="flex"; leftGroup.style.alignItems="center"; leftGroup.style.gap="8px";
+      leftGroup.append(leftPill, month);
+      const pastLabel=document.createElement("div");
+      if(evt.past){ pastLabel.className="small"; pastLabel.textContent="Pasó ✨"; }
+      sep.append(leftGroup, pastLabel); card.append(sep);
+      return card;
+    }
+
+    function render(){
+      try{
+        const {upcoming, recuerdos} = computeMerged();
+        const first = upcoming[0]?.eventDate || now();
+        document.querySelector("h1").textContent = "Nuestras citas — " + monthTitle(first);
+        document.getElementById("subtitle").textContent = "Solo sábados 💗, desbloqueo 2 días antes.";
+        renderAdminBar();
+        renderAddCard();
+        const ug=document.getElementById("gridUpcoming");
+        const rg=document.getElementById("gridRecuerdos");
+        ug.innerHTML=""; rg.innerHTML="";
+        if(upcoming.length===0){
+          const empty=document.createElement("div"); empty.className="small"; empty.textContent="No hay citas próximas que caigan sábado.";
+          ug.append(empty);
+        } else { upcoming.forEach(evt => ug.append( cardForEvent(evt) )); }
+        if(recuerdos.length===0){
+          const empty=document.createElement("div"); empty.className="small"; empty.textContent="Aún no hay recuerdos. ¡Pronto llenaremos esta cajita! 💌";
+          rg.append(empty);
+        } else { recuerdos.forEach(evt => rg.append( cardForEvent(evt) )); }
+      } catch(err){
+        showError("Error al renderizar: "+(err && err.message ? err.message : err));
+      } finally {
+        wireHeaderButtons(); // asegura listeners
+      }
+    }
+
+    function applyTheme(){
+  const th = localStorage.getItem("ld_theme") || "light";
+  if(th === "dark"){
+    document.body.classList.add("dark");
+    const b=document.getElementById("themeBtn");
+    if(b) b.textContent="☀️";
+  } else {
+    document.body.classList.remove("dark");
+    const b=document.getElementById("themeBtn");
+    if(b) b.textContent="🌙";
+  }
+}
+function toggleTheme(){
+  const now = localStorage.getItem("ld_theme")==="dark" ? "light" : "dark";
+  localStorage.setItem("ld_theme", now);
+  applyTheme();
+}
+
+
+    document.addEventListener("DOMContentLoaded", ()=>{
+      // Si hay sesión, carga datos de su espacio
+      const sess=getSession();
+      if(sess){ reloadSpaceData(); renderApp(); } else { renderAuth(); }
+      // Re-render cada minuto para actualizar “se abre en X días”
+      setInterval(()=>{ if(getSession()) render(); }, 60*1000);
+    });
+
+  document.addEventListener("DOMContentLoaded", ()=>{
+  applyTheme(); // aplica el tema al cargar
+
+  const tb=document.getElementById("themeBtn");
+  if(tb) tb.onclick = toggleTheme;
+});
+
+  </script>
+</body>
+</html>
